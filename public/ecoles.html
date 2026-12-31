@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1638">
-<title>المدارس والجامعات العليا بالمغرب — A²ID</title>
+<title>المدارس والمعاهد العليا بالمغرب — A²ID</title>
 <link rel="icon" type="image/webp" href="/logo.webp">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Tajawal:wght@500;700;800&family=Cairo:wght@600;900&family=Changa:wght@600;800&family=El+Messiri:wght@600;700&family=Alexandria:wght@600;800&family=Almarai:wght@700;800&family=Lemonada:wght@600;700&family=Noto+Kufi+Arabic:wght@700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}
 body{min-height:100dvh;background:#070e26 radial-gradient(ellipse 90% 55% at 50% 0,#1c3581,#0b1638 55%,#070e26) no-repeat;color:#eef1fb;font-family:Tajawal,Outfit,system-ui,sans-serif;padding:20px 16px 40px}
@@ -33,6 +33,39 @@ li b{display:block}
 li small{display:block;color:#aab4da;font-size:12px}
 li a{color:#0b1638;background:#e6c46a;border-radius:10px;padding:8px 14px;text-decoration:none;font-weight:800;font-size:13px}
 .foot{text-align:center;color:#aab4da;font-size:12px;margin-top:18px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tabs button{height:44px;font-size:15px;background:transparent;border:1px solid rgba(230,196,106,.45);color:#e6c46a}
+.tabs button[aria-selected=true]{background:#e6c46a;color:#0b1638}
+li{cursor:pointer}
+li a{display:none}
+.go{color:#e6c46a;font-size:22px;font-weight:800}
+.tag{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;border-radius:99px;padding:2px 10px;background:rgba(230,196,106,.18);color:#f0d58a}
+.tag.private{background:rgba(147,197,253,.18);color:#bfdbfe}
+#kinds button{height:50px;font-size:16px}
+#page{position:fixed;inset:0;z-index:10;overflow:auto;background:linear-gradient(var(--angle,160deg),var(--from),var(--to));color:#fff;font-family:var(--font),Tajawal,sans-serif}
+#page .in{position:relative;z-index:2;max-width:460px;min-height:100%;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column}
+#page .back{align-self:flex-start;width:auto;height:40px;padding:0 16px;background:rgba(255,255,255,.14);color:#fff;font-size:14px}
+#page .hero{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:36px 0}
+#page .big{font-size:76px;line-height:1.2;animation:bob 3.4s ease-in-out infinite;filter:drop-shadow(0 12px 18px rgba(0,0,0,.35))}
+#page h2{font-family:var(--font),Tajawal,sans-serif;font-size:30px;line-height:1.6;margin-top:14px;animation:rise .7s both}
+#page .fr{direction:ltr;opacity:.85;font-family:Outfit,sans-serif;margin-top:4px;animation:rise .7s .1s both}
+#page .city{margin-top:8px;font-weight:700;color:var(--accent);animation:rise .7s .2s both}
+#page .tag{font-size:14px;margin-top:14px;background:rgba(255,255,255,.16);color:#fff;padding:5px 16px}
+#page .btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;margin-top:12px;border-radius:999px;text-decoration:none;font-weight:800;font-size:17px;background:var(--accent);color:#0b1020;animation:rise .7s .3s both}
+#page .btn.how{background:#e62117;color:#fff}
+.scene{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.scene i{position:absolute;font-style:normal;opacity:.35;animation:var(--move) var(--time) ease-in-out infinite}
+.scene svg{position:absolute;bottom:0;left:0;width:200%;height:150px;color:var(--accent);opacity:.35;animation:slide 7s linear infinite}
+@keyframes bob{50%{transform:translateY(-12px)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes slide{to{transform:translateX(-50%)}}
+@keyframes float{50%{transform:translate(14px,-34px) rotate(12deg)}}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.45)}30%{transform:scale(1)}45%{transform:scale(1.3)}}
+@keyframes fly{from{transform:translateX(-20vw)}to{transform:translateX(120vw) translateY(-18vh)}}
+@keyframes fall{from{transform:translateY(-20vh)}to{transform:translateY(110vh)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{50%{opacity:.05;transform:scale(.6)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -41,7 +74,7 @@ li a{color:#0b1638;background:#e6c46a;border-radius:10px;padding:8px 14px;text-d
   <a class="back" href="/">→ الرجوع</a>
   <header>
     <img src="/logo.webp" alt="A²ID">
-    <h1>المدارس والجامعات العليا بالمغرب</h1>
+    <h1>المدارس والمعاهد العليا بالمغرب</h1>
   </header>
 
   <form id="form" class="card">
@@ -66,21 +99,127 @@ li a{color:#0b1638;background:#e6c46a;border-radius:10px;padding:8px 14px;text-d
 
   <section id="done">
     <p class="card ok" role="status">توصلنا بالمعلومات ديالك ✅<br>الفريق غادي يتواصل معك باش يقترح عليك المدارس اللي تناسب النقطة ديالك.</p>
+    <div class="tabs" id="kinds"></div>
+    <div class="tabs" id="domains"></div>
     <ul id="list"></ul>
     <p class="foot">تأكد من تواريخ التسجيل فالموقع الرسمي ديال كل مؤسسة.</p>
   </section>
 </main>
+<article id="page" hidden></article>
 <script>
 (function () {
   var API = "https://www.aidacademy.app/api/orientation";
   var MESSAGES = { invalid_name: "كتب السمية الكاملة.", invalid_phone: "رقم الهاتف غالط (مثلا 06 12 34 56 78).", invalid_grade: "النقطة بين 0 و 20 (مثلا 14.50).", rate_limited: "بزاف ديال المحاولات. عاود من بعد." };
   var form = document.getElementById("form"), error = document.getElementById("error"), button = form.querySelector("button");
+  var KEY = "a2id-ecoles", schools = [], kind = "state", domain = "";
+  var DOMAINS = [["schools", "المدارس والجامعات"], ["sante", "الصحة"], ["ofppt", "OFPPT: الشعب العلمية"], ["tourisme", "السياحة والفندقة"], ["info", "الإعلاميات"], ["autre", "معاهد أخرى"]];
+  // colours, accent, font, icons, movement
+  var LOOKS = {
+    universite: ["#1b1f5e", "#4338ca", "#fde68a", "El Messiri", "🎓 📚 ✏️ 📖", "float"],
+    ingenierie: ["#0f2740", "#1d6fa5", "#7dd3fc", "Changa", "⚙️ 🔧 📐 🏗️", "spin"],
+    sante: ["#064e3b", "#0d9488", "#a7f3d0", "Almarai", "🩺 ❤️ 💊 🧬", "beat"],
+    code: ["#020617", "#14532d", "#4ade80", "Alexandria", "💻 ⌨️ {} </>", "fall"],
+    commerce: ["#3b2305", "#a16207", "#fde047", "Cairo", "📈 💼 💰 📊", "float"],
+    tourisme: ["#7c2d12", "#ea7a2b", "#fff1c7", "Lemonada", "🏨 🍽️ 🌴 🧳", "float"],
+    agri: ["#14340f", "#4d7c0f", "#d9f99d", "Noto Kufi Arabic", "🌱 🌾 🐄 🚜", "float"],
+    media: ["#3b0764", "#9d174d", "#f9a8d4", "Cairo", "🎙️ 🎬 📰 📷", "blink"],
+    arts: ["#4a044e", "#c026a3", "#fbcfe8", "Lemonada", "🎨 🎭 🖌️ 🎼", "float"],
+    patrimoine: ["#3f2a14", "#92673a", "#fde7c0", "El Messiri", "🏛️ 🏺 🗿 📜", "float"],
+    mer: ["#03234b", "#0369a1", "#bae6fd", "Alexandria", "⚓ 🚢 🧭 🐬", "float"],
+    aviation: ["#0c2a5b", "#3b82f6", "#e0f2fe", "Changa", "✈️ ☁️ 🛫 🛩️", "fly"],
+    militaire: ["#1c2412", "#4b5d23", "#e5d9a5", "Changa", "🎖️ 🛡️ ⭐ 🧭", "blink"],
+    archi: ["#1f2937", "#64748b", "#fcd34d", "Alexandria", "📐 🏛️ 🏗️ ✏️", "float"],
+    textile: ["#431407", "#be185d", "#fecdd3", "Noto Kufi Arabic", "🧵 👗 ✂️ 🪡", "spin"],
+    energie: ["#172554", "#1e40af", "#facc15", "Changa", "⚡ 🔌 ☀️ 🔋", "blink"],
+    savoir: ["#312e81", "#0e7490", "#c7d2fe", "El Messiri", "🍎 📚 🧑‍🏫 ✏️", "float"]
+  };
   function el(tag, text, attrs) {
     var node = document.createElement(tag);
     if (text) node.textContent = text;
     for (var k in attrs || {}) node.setAttribute(k, attrs[k]);
     return node;
   }
+  function chips(box, items, current, pick) {
+    box.textContent = "";
+    items.forEach(function (it) {
+      var b = el("button", it[1] + " (" + it[2] + ")", { type: "button", "data-key": it[0], "aria-selected": String(it[0] === current) });
+      b.addEventListener("click", function () { pick(it[0]); });
+      box.appendChild(b);
+    });
+  }
+  function draw() {
+    var mine = schools.filter(function (s) { return s.private === (kind === "private"); });
+    var domains = DOMAINS.map(function (d) { return [d[0], d[1], mine.filter(function (s) { return (s.domain || "schools") === d[0]; }).length]; }).filter(function (d) { return d[2]; });
+    if (!domains.some(function (d) { return d[0] === domain; })) domain = domains.length ? domains[0][0] : "";
+    var count = function (p) { return schools.filter(function (s) { return s.private === p; }).length; };
+    chips(document.getElementById("kinds"), [["state", "🏛️ ديال الدولة", count(false)], ["private", "🏫 خاصة", count(true)]], kind, function (k) { kind = k; draw(); });
+    chips(document.getElementById("domains"), domains, domain, function (k) { domain = k; draw(); });
+    var list = document.getElementById("list");
+    list.textContent = "";
+    mine.filter(function (s) { return (s.domain || "schools") === domain; }).forEach(function (s) {
+      var li = el("li", "", { class: "card", tabindex: "0", role: "link" }), box = el("div");
+      box.appendChild(el("b", s.nameAr));
+      box.appendChild(el("small", s.nameFr, { dir: "auto" }));
+      box.appendChild(el("small", s.cityAr + (s.note ? " · " + s.note : "")));
+      box.appendChild(el("span", s.private ? "خاصة" : "ديال الدولة", { class: s.private ? "tag private" : "tag" }));
+      li.appendChild(box);
+      li.appendChild(el("span", "‹", { class: "go", "aria-hidden": "true" }));
+      var open = function () { location.hash = s.id; };
+      li.addEventListener("click", open);
+      li.addEventListener("keydown", function (e) { if (e.key === "Enter") open(); });
+      list.appendChild(li);
+    });
+  }
+  function showList() {
+    form.hidden = true;
+    document.getElementById("done").style.display = "block";
+    draw();
+    route();
+  }
+  function safe(url) { return /^https:\/\//.test(url || ""); }
+  function route() {
+    var s = schools.filter(function (x) { return "#" + x.id === location.hash; })[0];
+    var page = document.getElementById("page");
+    page.textContent = "";
+    page.hidden = !s;
+    document.body.style.overflow = s ? "hidden" : "";
+    if (!s) return;
+    var look = LOOKS[s.look] || LOOKS.universite, icons = look[4].split(" ");
+    page.dataset.look = s.look;
+    // Each school has its own angle of the colours of its field.
+    var turn = 0;
+    for (var i = 0; i < s.id.length; i++) turn = (turn + s.id.charCodeAt(i) * 7) % 120;
+    page.style.cssText = "--from:" + look[0] + ";--to:" + look[1] + ";--accent:" + look[2] + ";--font:'" + look[3] + "';--move:" + look[5] + ";--angle:" + (110 + turn) + "deg";
+    var scene = el("div", "", { class: "scene", "aria-hidden": "true", dir: "ltr" });
+    for (var n = 0; n < 12; n++) {
+      var icon = el("i", icons[n % icons.length]);
+      var moving = look[5] === "fly" || look[5] === "fall";
+      icon.style.cssText = "left:" + (moving && look[5] === "fly" ? 0 : (n * 37 + (n % 3) * 11) % 88) + "%;top:" + (look[5] === "fall" ? 0 : (n * 43 + 6) % 90) + "%;font-size:" + (20 + (n % 4) * 8) + "px;animation-delay:-" + (n * 1.3) + "s;--time:" + (look[5] === "beat" ? 2.2 : look[5] === "fly" ? 14 + (n % 5) * 3 : 6 + (n % 5) * 2) + "s";
+      scene.appendChild(icon);
+    }
+    if (s.look === "mer" || s.look === "sante" || s.look === "energie") {
+      var line = s.look === "mer" ? "M0 60 Q50 20 100 60 T200 60 T300 60 T400 60 T500 60 T600 60 T700 60 T800 60" : s.look === "sante" ? "M0 70 H120 L140 30 L165 115 L185 70 H400 H520 L540 30 L565 115 L585 70 H800" : "M0 70 L60 40 L100 90 L160 40 L200 90 L260 40 L300 90 L360 40 L400 70 L460 40 L500 90 L560 40 L600 90 L660 40 L700 90 L760 40 L800 70";
+      scene.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 800 140" preserveAspectRatio="none"><path fill="none" stroke="currentColor" stroke-width="4" d="' + line + '"/></svg>');
+    }
+    var wrap = el("div", "", { class: "in" }), back = el("button", "→ الرجوع", { type: "button", class: "back" }), hero = el("div", "", { class: "hero" });
+    back.addEventListener("click", function () { history.pushState("", "", location.pathname); route(); });
+    hero.appendChild(el("div", icons[0], { class: "big", "aria-hidden": "true" }));
+    hero.appendChild(el("h2", s.nameAr));
+    hero.appendChild(el("p", s.nameFr, { class: "fr" }));
+    hero.appendChild(el("p", "📍 " + s.cityAr + (s.note ? " · " + s.note : ""), { class: "city" }));
+    hero.appendChild(el("span", s.private ? "🏫 خاصة" : "🏛️ هادي ديال الدولة", { class: "tag" }));
+    wrap.appendChild(back);
+    wrap.appendChild(hero);
+    if (safe(s.video)) wrap.appendChild(el("a", "▶ طريقة التسجيل", { class: "btn how", href: s.video, target: "_blank", rel: "noreferrer" }));
+    if (safe(s.href)) wrap.appendChild(el("a", "الموقع الرسمي", { class: "btn", href: s.href, target: "_blank", rel: "noreferrer" }));
+    page.appendChild(scene);
+    page.appendChild(wrap);
+    page.scrollTop = 0;
+  }
+  window.addEventListener("hashchange", route);
+  window.addEventListener("popstate", route);
+  try { schools = JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch (x) { schools = []; }
+  if (schools.length) showList();
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     error.hidden = true;
@@ -90,18 +229,9 @@ li a{color:#0b1638;background:#e6c46a;border-radius:10px;padding:8px 14px;text-d
     fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error); return d; }); })
       .then(function (d) {
-        var list = document.getElementById("list");
-        d.schools.forEach(function (s) {
-          var li = el("li", "", { class: "card" }), box = el("div");
-          box.appendChild(el("b", s.nameAr));
-          box.appendChild(el("small", s.nameFr, { dir: "auto" }));
-          box.appendChild(el("small", s.cityAr + (s.note ? " · " + s.note : "")));
-          li.appendChild(box);
-          if (/^https:\/\//.test(s.href)) li.appendChild(el("a", "الموقع", { href: s.href, target: "_blank", rel: "noreferrer" }));
-          list.appendChild(li);
-        });
-        form.hidden = true;
-        document.getElementById("done").style.display = "block";
+        schools = d.schools;
+        try { sessionStorage.setItem(KEY, JSON.stringify(schools)); } catch (x) {}
+        showList();
         window.scrollTo(0, 0);
       })
       .catch(function (err) {
