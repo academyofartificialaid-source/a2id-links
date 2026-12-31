@@ -66,6 +66,15 @@ li a{display:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes blink{50%{opacity:.05;transform:scale(.6)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.big-title{font-size:16px;color:#f0d58a;text-align:center;margin:18px 0 12px}
+#top{grid-template-columns:1fr 1fr;margin-bottom:6px}
+#top li{position:relative;overflow:hidden;min-height:132px;padding:14px 10px;border:2px solid #e6c46a;background:linear-gradient(150deg,#2b2405,#12214f 55%,#2b2405);text-align:center;box-shadow:0 0 22px rgba(230,196,106,.28);animation:rise .6s both}
+#top li:nth-child(-n+2){grid-column:1/-1;min-height:150px}
+#top li:nth-child(-n+2) b{font-size:22px;color:#f7e2a0}
+#top li:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,240,190,.28),transparent);animation:shine 3.6s ease-in-out infinite}
+#top .go{display:none}
+#top .crown{display:block;font-size:24px;margin-bottom:4px}
+@keyframes shine{60%,100%{left:130%}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -99,6 +108,9 @@ li a{display:none}
 
   <section id="done">
     <p class="card ok" role="status">توصلنا بالمعلومات ديالك ✅<br>الفريق غادي يتواصل معك باش يقترح عليك المدارس اللي تناسب النقطة ديالك.</p>
+    <h2 class="big-title" id="big-title" hidden>⭐ المدارس الكبرى · Grandes écoles</h2>
+    <ul id="top"></ul>
+    <h2 class="big-title" id="all-title">كل المؤسسات · Tous les établissements</h2>
     <div class="tabs" id="kinds"></div>
     <div class="tabs" id="domains"></div>
     <ul id="list"></ul>
@@ -147,27 +159,46 @@ li a{display:none}
       box.appendChild(b);
     });
   }
+  // An older version of the platform sends less about each school: fill in what the pages need.
+  function complete(s, i) {
+    if (!s.id) s.id = String(s.nameFr || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "e" + i;
+    if (!s.look) s.look = { sante: "sante", info: "code", tourisme: "tourisme", ofppt: "energie" }[s.domain] || "universite";
+    return s;
+  }
+  function card(s, big) {
+    var li = el("li", "", { class: "card", tabindex: "0", role: "link" }), box = el("div");
+    if (big) box.appendChild(el("span", s.featured <= 2 ? "👑" : "⭐", { class: "crown", "aria-hidden": "true" }));
+    box.appendChild(el("b", s.nameAr));
+    box.appendChild(el("small", s.nameFr, { dir: "auto" }));
+    box.appendChild(el("small", s.cityAr + (s.note ? " · " + s.note : "")));
+    box.appendChild(el("span", s.private ? "خاصة · Privé" : "ديال الدولة · Public", { class: s.private ? "tag private" : "tag" }));
+    li.appendChild(box);
+    li.appendChild(el("span", "‹", { class: "go", "aria-hidden": "true" }));
+    var open = function () { location.hash = s.id; };
+    li.addEventListener("click", open);
+    li.addEventListener("keydown", function (e) { if (e.key === "Enter") open(); });
+    return li;
+  }
   function draw() {
-    var mine = schools.filter(function (s) { return s.private === (kind === "private"); });
+    var top = document.getElementById("top");
+    top.textContent = "";
+    schools.filter(function (s) { return s.featured; }).sort(function (a, b) { return a.featured - b.featured; }).forEach(function (s, i) {
+      var li = card(s, true);
+      li.style.animationDelay = i * 0.07 + "s";
+      top.appendChild(li);
+    });
+    document.getElementById("big-title").hidden = !top.children.length;
+    document.getElementById("all-title").hidden = !top.children.length;
+    var mine = schools.filter(function (s) { return !!s.private === (kind === "private"); });
     var domains = DOMAINS.map(function (d) { return [d[0], d[1], mine.filter(function (s) { return (s.domain || "schools") === d[0]; }).length]; }).filter(function (d) { return d[2]; });
     if (!domains.some(function (d) { return d[0] === domain; })) domain = domains.length ? domains[0][0] : "";
-    var count = function (p) { return schools.filter(function (s) { return s.private === p; }).length; };
-    chips(document.getElementById("kinds"), [["state", "🏛️ ديال الدولة", count(false)], ["private", "🏫 خاصة", count(true)]], kind, function (k) { kind = k; draw(); });
+    var count = function (p) { return schools.filter(function (s) { return !!s.private === p; }).length; };
+    chips(document.getElementById("kinds"), [["state", "🏛️ ديال الدولة · Public", count(false)], ["private", "🏫 خاصة · Privé", count(true)]], kind, function (k) { kind = k; draw(); });
     chips(document.getElementById("domains"), domains, domain, function (k) { domain = k; draw(); });
     var list = document.getElementById("list");
     list.textContent = "";
     mine.filter(function (s) { return (s.domain || "schools") === domain; }).forEach(function (s) {
-      var li = el("li", "", { class: "card", tabindex: "0", role: "link" }), box = el("div");
-      box.appendChild(el("b", s.nameAr));
-      box.appendChild(el("small", s.nameFr, { dir: "auto" }));
-      box.appendChild(el("small", s.cityAr + (s.note ? " · " + s.note : "")));
-      box.appendChild(el("span", s.private ? "خاصة" : "ديال الدولة", { class: s.private ? "tag private" : "tag" }));
-      li.appendChild(box);
-      li.appendChild(el("span", "‹", { class: "go", "aria-hidden": "true" }));
-      var open = function () { location.hash = s.id; };
-      li.addEventListener("click", open);
-      li.addEventListener("keydown", function (e) { if (e.key === "Enter") open(); });
-      list.appendChild(li);
+      list.appendChild(card(s, false));
     });
   }
   function showList() {
@@ -207,7 +238,7 @@ li a{display:none}
     hero.appendChild(el("h2", s.nameAr));
     hero.appendChild(el("p", s.nameFr, { class: "fr" }));
     hero.appendChild(el("p", "📍 " + s.cityAr + (s.note ? " · " + s.note : ""), { class: "city" }));
-    hero.appendChild(el("span", s.private ? "🏫 خاصة" : "🏛️ هادي ديال الدولة", { class: "tag" }));
+    hero.appendChild(el("span", s.private ? "🏫 خاصة · Établissement privé" : "🏛️ هادي ديال الدولة · Établissement public", { class: "tag" }));
     wrap.appendChild(back);
     wrap.appendChild(hero);
     if (safe(s.video)) wrap.appendChild(el("a", "▶ طريقة التسجيل", { class: "btn how", href: s.video, target: "_blank", rel: "noreferrer" }));
@@ -219,7 +250,7 @@ li a{display:none}
   window.addEventListener("hashchange", route);
   window.addEventListener("popstate", route);
   try { schools = JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch (x) { schools = []; }
-  if (schools.length) showList();
+  if (schools.length) { schools = schools.map(complete); showList(); }
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     error.hidden = true;
@@ -229,7 +260,7 @@ li a{display:none}
     fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error); return d; }); })
       .then(function (d) {
-        schools = d.schools;
+        schools = d.schools.map(complete);
         try { sessionStorage.setItem(KEY, JSON.stringify(schools)); } catch (x) {}
         showList();
         window.scrollTo(0, 0);
