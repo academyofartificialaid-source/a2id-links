@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1638">
+<title>المدارس والجامعات العليا بالمغرب — A²ID</title>
+<link rel="icon" type="image/webp" href="/logo.webp">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100dvh;background:#070e26 radial-gradient(ellipse 90% 55% at 50% 0,#1c3581,#0b1638 55%,#070e26) no-repeat;color:#eef1fb;font-family:Tajawal,Outfit,system-ui,sans-serif;padding:20px 16px 40px}
+main{max-width:460px;margin:0 auto}
+a.back{color:#e6c46a;text-decoration:none;font-weight:700;font-size:14px}
+header{text-align:center;margin:18px 0 22px}
+header img{width:84px;height:84px;object-fit:contain}
+h1{color:#e6c46a;font-size:24px;line-height:1.5;margin-top:8px}
+.card{background:rgba(20,38,95,.6);border:1px solid rgba(230,196,106,.28);border-radius:18px;padding:16px}
+p.hint{font-size:14px;color:#c3cbe8;line-height:1.7;margin-bottom:14px}
+label{display:block;font-size:14px;font-weight:700;margin-bottom:12px}
+input,select{width:100%;height:46px;margin-top:5px;border-radius:12px;border:1px solid rgba(230,196,106,.35);background:#0b1638;color:#fff;padding:0 12px;font:inherit;font-size:16px}
+label.check{display:flex;gap:10px;align-items:flex-start;font-weight:500;line-height:1.6}
+label.check input{width:20px;height:20px;flex:none;margin-top:2px}
+button{width:100%;height:50px;border:0;border-radius:999px;background:linear-gradient(#f0d58a,#d5a93e);color:#0b1638;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+button:disabled{opacity:.6}
+#error{color:#ffb4b4;font-weight:700;font-size:14px;margin-bottom:10px}
+#done{display:none}
+.ok{text-align:center;font-weight:700;line-height:1.8;margin-bottom:14px}
+ul{list-style:none;padding:0;display:grid;gap:10px}
+li{display:flex;align-items:center;gap:12px}
+li div{flex:1;min-width:0}
+li b{display:block}
+li small{display:block;color:#aab4da;font-size:12px}
+li a{color:#0b1638;background:#e6c46a;border-radius:10px;padding:8px 14px;text-decoration:none;font-weight:800;font-size:13px}
+.foot{text-align:center;color:#aab4da;font-size:12px;margin-top:18px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/">→ الرجوع</a>
+  <header>
+    <img src="/logo.webp" alt="A²ID">
+    <h1>المدارس والجامعات العليا بالمغرب</h1>
+  </header>
+
+  <form id="form" class="card">
+    <p class="hint">🔒 عمّر المعلومات باش تبان ليك اللائحة. الفريق ديالنا غادي يتواصل معك ويقترح عليك فين تقدر تسجل على حساب النقطة ديالك.</p>
+    <label>السمية الكاملة<input name="name" required minlength="3" maxlength="60" dir="auto" autocomplete="name"></label>
+    <label>رقم الهاتف (واتساب)<input name="phone" required inputmode="tel" dir="ltr" placeholder="06 12 34 56 78" autocomplete="tel"></label>
+    <label>النقطة ديال الباك (على 20)<input name="grade" required inputmode="decimal" dir="ltr" placeholder="14.50" maxlength="5"></label>
+    <label>أشنو داير؟
+      <select name="branch" required>
+        <option value="">اختار…</option>
+        <option value="sciences">علوم</option>
+        <option value="lettres">آداب</option>
+        <option value="economie">اقتصاد وتدبير</option>
+        <option value="technique">تقني</option>
+        <option value="autre">أخرى</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" name="consent" required><span>موافق باش المركز يتصل بي (إلى عندي أقل من 18 عام، بموافقة ولي أمري).</span></label>
+    <p id="error" role="alert" hidden></p>
+    <button type="submit">شوف المدارس</button>
+  </form>
+
+  <section id="done">
+    <p class="card ok" role="status">توصلنا بالمعلومات ديالك ✅<br>الفريق غادي يتواصل معك باش يقترح عليك المدارس اللي تناسب النقطة ديالك.</p>
+    <ul id="list"></ul>
+    <p class="foot">تأكد من تواريخ التسجيل فالموقع الرسمي ديال كل مؤسسة.</p>
+  </section>
+</main>
+<script>
+(function () {
+  var API = "https://www.aidacademy.app/api/orientation";
+  var MESSAGES = { invalid_name: "كتب السمية الكاملة.", invalid_phone: "رقم الهاتف غالط (مثلا 06 12 34 56 78).", invalid_grade: "النقطة بين 0 و 20 (مثلا 14.50).", rate_limited: "بزاف ديال المحاولات. عاود من بعد." };
+  var form = document.getElementById("form"), error = document.getElementById("error"), button = form.querySelector("button");
+  function el(tag, text, attrs) {
+    var node = document.createElement(tag);
+    if (text) node.textContent = text;
+    for (var k in attrs || {}) node.setAttribute(k, attrs[k]);
+    return node;
+  }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    error.hidden = true;
+    button.disabled = true;
+    var f = form.elements;
+    var body = { name: f.name.value, phone: f.phone.value, grade: f.grade.value, branch: f.branch.value, consent: f.consent.checked };
+    fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error); return d; }); })
+      .then(function (d) {
+        var list = document.getElementById("list");
+        d.schools.forEach(function (s) {
+          var li = el("li", "", { class: "card" }), box = el("div");
+          box.appendChild(el("b", s.nameAr));
+          box.appendChild(el("small", s.nameFr, { dir: "auto" }));
+          box.appendChild(el("small", s.cityAr + (s.note ? " · " + s.note : "")));
+          li.appendChild(box);
+          if (/^https:\/\//.test(s.href)) li.appendChild(el("a", "الموقع", { href: s.href, target: "_blank", rel: "noreferrer" }));
+          list.appendChild(li);
+        });
+        form.hidden = true;
+        document.getElementById("done").style.display = "block";
+        window.scrollTo(0, 0);
+      })
+      .catch(function (err) {
+        error.textContent = MESSAGES[err.message] || "ما تصيفطش. عاود من بعد.";
+        error.hidden = false;
+        button.disabled = false;
+      });
+  });
+})();
+</script>
+</body>
+</html>

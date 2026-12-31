@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+  <defs>
+    <clipPath id="seal">
+      <circle cx="160" cy="160" r="159" />
+    </clipPath>
+  </defs>
+  <image href="logo.webp" width="320" height="320" clip-path="url(#seal)" />
+</svg>
