@@ -1,6 +1,10 @@
 {
   "framework": null,
   "installCommand": "echo 'no install needed'",
-  "buildCommand": "echo 'prebuilt static site'",
-  "outputDirectory": "public"
+  "buildCommand": "echo 'static redirect'",
+  "outputDirectory": "public",
+  "redirects": [
+    { "source": "/ecoles.html", "destination": "https://www.aidacademy.app/ecoles", "permanent": false },
+    { "source": "/(.*)", "destination": "https://www.aidacademy.app/liens", "permanent": false }
+  ]
 }
